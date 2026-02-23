@@ -1,0 +1,35 @@
+version: '3.8'
+
+services:
+  # Qdrant Vector Database
+  qdrant:
+    image: qdrant/qdrant:latest
+    container_name: qdrant-vector-db
+    ports:
+      - "6333:6333"
+      - "6334:6334"
+    volumes:
+      - ./qdrant-data:/qdrant/storage
+    environment:
+      - QDRANT_API_KEY=
+      - QDRANT_READ_ONLY_API_KEY=
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:6333/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 40s
+    networks:
+      - rag-network
+    # command: >
+    #   ./qdrant
+    #   --storage-snapshot /qdrant/storage
+    #   --http-port 6333
+    #   --grpc-port 6334
+
+networks:
+  rag-network:
+    driver: bridge
+
+volumes:
+  qdrant-data:

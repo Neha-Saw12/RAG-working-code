@@ -1,0 +1,171 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Advanced RAG Chatbot - Document Intelligence System</title>
+    <link rel="stylesheet" href="{% static 'style.css' %}">
+</head>
+
+<body>
+    <div class="container">
+        <!-- Header -->
+        <header class="header">
+            <div class="header-content">
+                <div class="logo-section">
+                    <h1 class="title">🚀 Advanced RAG Chatbot</h1>
+                    <p class="subtitle">Intelligent Document Analysis & Question Answering System</p>
+                </div>
+                <div class="header-stats">
+                    <div class="stat-item">
+                        <span class="stat-label">Documents:</span>
+                        <span class="stat-value" id="doc-count">0</span>
+                    </div>
+                    <div class="stat-item">
+                        <span class="stat-label">Conversations:</span>
+                        <span class="stat-value" id="chat-count">0</span>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <div class="content-grid">
+                <!-- Left Panel - Document Upload & Management -->
+                <aside class="sidebar">
+                    <div class="panel">
+                        <div class="panel-header">
+                            <h2>📄 Document Management</h2>
+                        </div>
+                        <div class="panel-body">
+                            <!-- Upload Section -->
+                            <div class="upload-section">
+                                <div class="upload-area" id="upload-area">
+                                    <svg class="upload-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                        stroke-width="2">
+                                        <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                                        <polyline points="17 8 12 3 7 8"></polyline>
+                                        <line x1="12" y1="3" x2="12" y2="15"></line>
+                                    </svg>
+                                    <div class="upload-text">
+                                        <p class="upload-title">Drop PDF here</p>
+                                        <p class="upload-subtitle">or click to browse</p>
+                                    </div>
+                                    <input type="file" id="file-input" accept=".pdf" hidden>
+                                </div>
+                                <div id="upload-progress" class="upload-progress hidden">
+                                    <div class="progress-bar">
+                                        <div class="progress-fill" id="progress-fill"></div>
+                                    </div>
+                                    <p id="progress-text">Uploading...</p>
+                                </div>
+                            </div>
+
+                            <!-- Documents List -->
+                            <div class="documents-list-section">
+                                <h3>Uploaded Documents</h3>
+                                <div id="documents-list" class="documents-list">
+                                    <div class="empty-state">
+                                        <p>No documents uploaded yet</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </aside>
+
+                <!-- Right Panel - Chat Interface -->
+                <section class="main-panel">
+                    <!-- Chat Header with New Chat button -->
+                    <div class="chat-header-bar">
+                        <span class="chat-header-title">💬 Chat</span>
+                        <button class="new-chat-btn" onclick="startNewChat()" title="Start a new chat">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16"
+                                height="16">
+                                <line x1="12" y1="5" x2="12" y2="19"></line>
+                                <line x1="5" y1="12" x2="19" y2="12"></line>
+                            </svg>
+                            New Chat
+                        </button>
+                    </div>
+
+                    <!-- Chat Messages -->
+                    <div class="chat-section">
+                        <div class="chat-messages" id="chat-messages">
+                            <div class="welcome-message">
+                                <h2>👋 Welcome to Advanced RAG Chatbot</h2>
+                                <p>Upload PDF documents and ask questions to get intelligent answers grounded in your
+                                    documents.</p>
+                                <div class="feature-list">
+                                    <div class="feature">
+                                        <span class="feature-icon">🔍</span>
+                                        <div>
+                                            <strong>Hybrid Search</strong>
+                                            <small>Dense embeddings + BM25 sparse search</small>
+                                        </div>
+                                    </div>
+                                    <div class="feature">
+                                        <span class="feature-icon">📊</span>
+                                        <div>
+                                            <strong>Figure-Aware</strong>
+                                            <small>Intelligent retrieval of figures and tables</small>
+                                        </div>
+                                    </div>
+                                    <div class="feature">
+                                        <span class="feature-icon">✅</span>
+                                        <div>
+                                            <strong>Source Citations</strong>
+                                            <small>Accurate file and page references</small>
+                                        </div>
+                                    </div>
+                                    <div class="feature">
+                                        <span class="feature-icon">⚡</span>
+                                        <div>
+                                            <strong>Real-time Metrics</strong>
+                                            <small>Performance monitoring in terminal</small>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Chat Input -->
+                    <div class="chat-input-section">
+                        <div class="input-wrapper">
+                            <input type="text" id="query-input" class="query-input"
+                                placeholder="Ask a question about your documents... (e.g., 'Explain Figure 3.2' or 'What is the main topic?')">
+                            <button id="send-btn" class="send-button">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <line x1="22" y1="2" x2="11" y2="13"></line>
+                                    <polygon points="22 2 15 22 11 13 2 9 22 2"></polygon>
+                                </svg>
+                            </button>
+                        </div>
+                        <p class="input-hint">Upload documents first to start asking questions</p>
+                    </div>
+                </section>
+            </div>
+        </main>
+
+        <!-- Modal for displaying full answers -->
+        <div id="answer-modal" class="modal hidden">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h2>Answer Details</h2>
+                    <button class="close-btn" id="close-modal">&times;</button>
+                </div>
+                <div class="modal-body">
+                    <div id="modal-answer"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="{% static 'script.js' %}"></script>
+</body>
+
+</html>
