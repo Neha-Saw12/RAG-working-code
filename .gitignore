@@ -26,6 +26,8 @@ wheels/
 *.egg
 
 # Django
+.env
+.env.local
 *.log
 local_settings.py
 db.sqlite3
